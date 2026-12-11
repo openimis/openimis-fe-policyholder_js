@@ -1,5 +1,4 @@
 import React, { Component, Fragment } from "react";
-import { injectIntl } from "react-intl";
 import {
   withModulesManager,
   formatMessage,
@@ -10,6 +9,7 @@ import {
   Searcher,
   PublishedComponent,
   GetIconComponent,
+  injectIntl,
 } from "@openimis/fe-core";
 import PolicyHolderFilter from "./PolicyHolderFilter";
 import { fetchPolicyHolders, deletePolicyHolder } from "../actions";
@@ -59,12 +59,6 @@ class PolicyHolderSearcher extends Component {
       this.setState((state) => ({
         deleted: state.deleted.concat(state.toDelete),
       }));
-    } else if (
-      prevProps.confirmed !== this.props.confirmed &&
-      !!this.props.confirmed &&
-      !!this.state.confirmedAction
-    ) {
-      this.state.confirmedAction();
     }
   }
 
@@ -191,7 +185,8 @@ class PolicyHolderSearcher extends Component {
             tradeName: policyHolder.tradeName,
           }
         ),
-        formatMessage(intl, "policyHolder", "dialog.delete.message")
+        formatMessage(intl, "policyHolder", "dialog.delete.message"),
+        { onConfirm: confirmedAction },
       );
     let confirmedAction = () => {
       deletePolicyHolder(
@@ -208,7 +203,7 @@ class PolicyHolderSearcher extends Component {
       );
       this.setState({ toDelete: policyHolder.id });
     };
-    this.setState({ confirmedAction }, confirm);
+    confirm();
   };
 
   isDeletedFilterEnabled = (policyHolder) => policyHolder.isDeleted;
@@ -299,7 +294,6 @@ const mapStateToProps = (state) => ({
   policyHolders: state.policyHolder.policyHolders,
   policyHoldersPageInfo: state.policyHolder.policyHoldersPageInfo,
   policyHoldersTotalCount: state.policyHolder.policyHoldersTotalCount,
-  confirmed: state.core.confirmed,
   submittingMutation: state.policyHolder.submittingMutation,
   mutation: state.policyHolder.mutation,
 });

@@ -1,5 +1,4 @@
 import React, { Component } from "react";
-import { injectIntl } from "react-intl";
 import {
   withModulesManager,
   formatMessageWithValues,
@@ -11,6 +10,7 @@ import {
   formatMessage,
   PublishedComponent,
   decodeId,
+  injectIntl,
 } from "@openimis/fe-core";
 import { IconButton } from "@mui/material";
 import { GetIconComponent } from "@openimis/fe-core";
@@ -48,12 +48,6 @@ class PolicyHolderUserSearcher extends Component {
   componentDidUpdate(prevProps, prevState, snapshot) {
     if (prevProps.submittingMutation && !this.props.submittingMutation) {
       this.props.journalize(this.props.mutation);
-    } else if (
-      prevProps.confirmed !== this.props.confirmed &&
-      !!this.props.confirmed &&
-      !!this.state.confirmedAction
-    ) {
-      this.state.confirmedAction();
     } else if (
       prevState.toDelete !== this.state.toDelete &&
       !!this.state.toDelete
@@ -243,7 +237,8 @@ class PolicyHolderUserSearcher extends Component {
             user: policyHolderUser.user.username,
           }
         ),
-        formatMessage(intl, "policyHolder", "dialog.delete.message")
+        formatMessage(intl, "policyHolder", "dialog.delete.message"),
+        { onConfirm: confirmedAction },
       );
     let confirmedAction = () => {
       deletePolicyHolderUser(
@@ -260,7 +255,7 @@ class PolicyHolderUserSearcher extends Component {
       );
       this.setState({ toDelete: policyHolderUser.id });
     };
-    this.setState({ confirmedAction }, confirm);
+    confirm();
   };
 
   sorts = () => {
@@ -360,7 +355,6 @@ const mapStateToProps = (state) => ({
   policyHolderUsersTotalCount: state.policyHolder.policyHolderUsersTotalCount,
   submittingMutation: state.policyHolder.submittingMutation,
   mutation: state.policyHolder.mutation,
-  confirmed: state.core.confirmed,
 });
 
 const mapDispatchToProps = (dispatch) => {
